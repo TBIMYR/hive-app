@@ -16,7 +16,7 @@
 - Session lifecycle in the app: New Session, Wake Up, Restart…, Close…, Force Quit…, Write Handover.
   Sessions get `HIVE_SESSION=<name>`.
 - Questions and options of a session shown in its card, with reply buttons and a quick reply.
-- Favorites and three views: List, Tiles, Cards. Workers are grouped under their PM.
+- Favorites and two views: List, Cards. Workers are grouped under their PM.
 - Other agents than Claude can be started; their status is only partly known.
 - Handover view, project info and a notepad per session (`cc-note`, ⌘T).
 - Tiles that can be dragged, stacked as tabs, resized and collapsed into an icon bar.

@@ -3,20 +3,18 @@ import HiveCore
 
 /// Overview view mode, remembered under `view`; unknown values default to Cards.
 enum ViewMode: String, CaseIterable, Identifiable {
-    case list, tiles, cards
+    case list, cards
 
     var id: String { rawValue }
     var title: String {
         switch self {
         case .list: "List"
-        case .tiles: "Tiles"
         case .cards: "Cards"
         }
     }
     var symbol: String {
         switch self {
         case .list: "list.bullet"
-        case .tiles: "square.grid.2x2"
         case .cards: "rectangle.grid.2x2"
         }
     }
@@ -280,9 +278,7 @@ struct OverviewView: View {
     private func content(favorites: [OverviewItem], rest: [OverviewItem]) -> some View {
         switch mode {
         case .list: SessionListView(favorites: favorites, items: rest, showOffline: offlineShown)
-        case .tiles: SessionTileGrid(favorites: favorites, items: rest, showOffline: offlineShown)
-        case .cards: SessionCardsView(favorites: favorites, items: rest, showOffline: offlineShown)
-        }
+        case .cards: SessionCardsView(favorites: favorites, items: rest, showOffline: offlineShown)        }
     }
 }
 

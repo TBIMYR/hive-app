@@ -742,7 +742,7 @@ struct AnswerButtonStyle: ButtonStyle {
     }
 }
 
-/// Small "Wake Up" button in place of the "offline" status (cards, tiles, list).
+/// Small "Wake Up" button in place of the "offline" status (cards, list).
 struct WakeUpButton: View {
     @EnvironmentObject private var store: StateStore
     let session: Session
@@ -915,24 +915,6 @@ struct ContextLine: View {
         }
         .frame(height: 3)
         .help(Self.help(percent))
-    }
-}
-
-/// Context usage for the tiles: a 2 pt line along the bottom edge, clipped by the tile's rounded corners.
-struct ContextEdge: View {
-    let percent: Double?
-    let radius: CGFloat
-
-    var body: some View {
-        GeometryReader { geo in
-            if let p = percent, p > 0 {
-                Rectangle().fill(ContextLine.color(p))
-                    .frame(width: geo.size.width * p / 100, height: 2)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: radius))
-        .allowsHitTesting(false)
     }
 }
 

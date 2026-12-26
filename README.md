@@ -50,7 +50,7 @@ reports back when it's done and leaves a handover, which a later session of the 
 See [Session tools](#session-tools).
 
 
-- Views: List, Tiles, Cards
+- Views: List, Cards
 - Favorites with a star
 - ⌘H jumps to the longest-waiting session, cursor into the terminal; press again for the next one
 - Notifications and a dock badge count for sessions that need you; optionally a push to the phone via ntfy once the
@@ -84,9 +84,9 @@ See [Session tools](#session-tools).
 
 ## Screenshots
 
-Tiles, with terminal and handover side by side:
+Terminal and handover side by side:
 
-![Tiles view, the terminal and the handover of the selected session](docs/screenshots/tiles-handover.png)
+![The overview, the terminal and the handover of the selected session](docs/screenshots/tiles-handover.png)
 
 List with workers under their PM, the terminal below it and the session's notes on the right:
 

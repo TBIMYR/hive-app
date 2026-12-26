@@ -40,7 +40,7 @@ final class StateStore: ObservableObject {
     @Published private(set) var error: String?
     /// Clock for "x min ago", published at most every `clockEvery` seconds, even when the data doesn't change
     @Published private(set) var now = Date()
-    /// Activity the overview sorts by, retaken once a minute so tiles don't jump on every work step
+    /// Activity the overview sorts by, retaken once a minute so cards don't jump on every work step
     @Published private(set) var sortActivity = ActivitySnapshot()
     static let resortEvery: TimeInterval = 60
     /// CPU load per session `id` in percent of one core (see ProcessLoad), rounded to 10; only sessions worth showing

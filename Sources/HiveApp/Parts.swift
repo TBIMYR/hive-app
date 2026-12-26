@@ -62,7 +62,7 @@ struct CardStatus: View {
     }
 }
 
-// MARK: Card look (Cards, Tiles, List)
+// MARK: Card look (Cards, List)
 
 /// The calm card surface: white, borderless, soft two-layer shadow; on dark, where shadows vanish, a hairline
 /// instead. `glow`: waiting for you – a faint red glow replaces the gray shadow.
@@ -104,7 +104,7 @@ struct CardRing<S: InsettableShape>: View {
     }
 }
 
-/// Card surface plus status ring, shared by the cards and the tiles.
+/// Card surface plus status ring for the cards.
 struct CardBackground: ViewModifier {
     let status: Status
     let isSelected: Bool
@@ -121,23 +121,6 @@ struct CardBackground: ViewModifier {
 extension View {
     func cardBackground(status: Status, isSelected: Bool, radius: CGFloat = 16) -> some View {
         modifier(CardBackground(status: status, isSelected: isSelected, radius: radius))
-    }
-}
-
-// MARK: Equal heights in a grid
-
-/// Natural height of the tallest view in a grid that uses `matchTallest`.
-struct TallestKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
-extension View {
-    /// Reports its natural height (measured before growing, so it can shrink again) and grows to `height`,
-    /// the tallest of its grid, with the content on top. The grid reads it with `onPreferenceChange(TallestKey.self)`.
-    func matchTallest(_ height: CGFloat) -> some View {
-        background { GeometryReader { g in Color.clear.preference(key: TallestKey.self, value: g.size.height) } }
-            .frame(minHeight: height, alignment: .topLeading)
     }
 }
 
@@ -332,8 +315,8 @@ struct OverviewItem: Identifiable {
     var id: String { session.id }
     var name: String { session.name }
 
-    /// Short line for Tiles and List: while working the work step, while waiting "Allow …?" or the question, otherwise nil.
-    /// The List shows it after the task, Tiles only when there is no task.
+    /// Short line for the List: while working the work step, while waiting "Allow …?" or the question, otherwise nil.
+    /// The List shows it after the task.
     var now: NowLine? { status.rank <= 1 ? NowLine(session, rank: status.rank) : nil }
 }
 
