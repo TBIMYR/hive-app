@@ -42,6 +42,8 @@ final class StateStore: ObservableObject {
     @Published private(set) var now = Date()
     /// Activity the overview sorts by, retaken once a minute so cards don't jump on every work step
     @Published private(set) var sortActivity = ActivitySnapshot()
+    /// What each session did in the last hour (trace in the list rows), kept across restarts
+    @Published private(set) var trace = StateStore.loadTrace()
     static let resortEvery: TimeInterval = 60
     /// CPU load per session `id` in percent of one core (see ProcessLoad), rounded to 10; only sessions worth showing
     @Published private(set) var load: [String: Double] = [:]
@@ -157,12 +159,34 @@ final class StateStore: ObservableObject {
             var snap = sortActivity
             snap.update(sessions, now: t, every: Self.resortEvery)
             if snap != sortActivity { sortActivity = snap }
+            var tr = trace
+            let kinds = Dictionary(displaySessions.map { ($0.name, ActivityTrace.Kind(status($0).core)) },
+                                   uniquingKeysWith: { a, _ in a })
+            if tr.record(kinds, at: t) {
+                trace = tr
+                Self.saveTrace(tr)
+            }
             if t.timeIntervalSince(loadSampledAt) >= Self.loadEvery {
                 loadSampledAt = t
                 await sampleLoad()
             }
         } while again
         refreshing = false
+    }
+
+    /// One file per app instance, so a test instance doesn't mix its trace into the real one
+    private static let traceURL: URL = {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appending(path: "hive")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appending(path: "activity-\(Bundle.main.bundleIdentifier ?? "hive").json")
+    }()
+
+    private static func loadTrace() -> ActivityTrace {
+        (try? Data(contentsOf: traceURL)).flatMap { try? JSONDecoder().decode(ActivityTrace.self, from: $0) } ?? ActivityTrace()
+    }
+
+    private static func saveTrace(_ tr: ActivityTrace) {
+        try? JSONEncoder().encode(tr).write(to: traceURL, options: .atomic)
     }
 
     /// One `ps` for all running sessions; measuring costs CPU itself, so it runs less often than the refresh.

@@ -271,7 +271,9 @@ struct OverviewView: View {
         let active = rest.filter { $0.status.rank < 3 }
         let offline = offlineShown.wrappedValue ? rest.filter { $0.status.rank == 3 } : []
         guard mode == .list else { return favorites + active + offline }
-        return [favorites, active, offline].flatMap { SessionTree.grouped($0, session: \.session).map(\.item) }
+        return SessionListView.blocks(favorites: favorites, items: rest)
+            .filter { $0.kind != .offline || offlineShown.wrappedValue }
+            .flatMap(\.sessions)
     }
 
     @ViewBuilder

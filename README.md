@@ -50,7 +50,7 @@ reports back when it's done and leaves a handover, which a later session of the 
 See [Session tools](#session-tools).
 
 
-- Views: List, Cards
+- Views: List (flat rows grouped by project, status pills, the last hour in twelve boxes), Cards
 - Favorites with a star
 - ⌘H jumps to the longest-waiting session, cursor into the terminal; press again for the next one
 - Notifications and a dock badge count for sessions that need you; optionally a push to the phone via ntfy once the
