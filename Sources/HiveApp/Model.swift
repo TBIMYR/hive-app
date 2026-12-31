@@ -50,6 +50,10 @@ final class StateStore: ObservableObject {
     static let cores = ProcessInfo.processInfo.activeProcessorCount
     static let loadEvery: TimeInterval = 10
     private var loadSampledAt = Date.distantPast
+    /// Processes from Hive's terminals that outlived their session and hold a lot of memory (see Leftovers)
+    @Published private(set) var leftovers: [Leftovers.Group] = []
+    static let leftoversEvery: TimeInterval = 30
+    private var leftoversSampledAt = Date.distantPast
     static let clockEvery: TimeInterval = 10
     /// Running tmux sessions with their command and pane IDs (fetched once per query)
     @Published private(set) var tmuxPanes = Tmux.Panes()
@@ -170,6 +174,10 @@ final class StateStore: ObservableObject {
                 loadSampledAt = t
                 await sampleLoad()
             }
+            if t.timeIntervalSince(leftoversSampledAt) >= Self.leftoversEvery {
+                leftoversSampledAt = t
+                await sampleLeftovers()
+            }
         } while again
         refreshing = false
     }
@@ -201,6 +209,31 @@ final class StateStore: ObservableObject {
             m[r.id] = cpu
         }
         if m != load { load = m }
+    }
+
+    private func sampleLeftovers() async {
+        let socket = Tmux.socket
+        let found = await Task.detached { Leftovers.sample(socket: socket) }.value
+        if found != leftovers { leftovers = found }
+        notifier.leftovers(found)
+    }
+
+    /// "Quit" in the leftovers popover: SIGTERM, then SIGKILL, only for the processes seen at the last look.
+    func quitLeftovers(_ groups: [Leftovers.Group]) {
+        Task {
+            let procs = groups.flatMap(\.processes)
+            let errors = await withTaskGroup(of: String?.self) { tasks in
+                for (pid, started) in procs {
+                    tasks.addTask { await ProcessControl.forceQuit(pid: pid, started: started) }
+                }
+                var out: [String] = []
+                for await e in tasks { if let e { out.append(e) } }
+                return out
+            }
+            if !errors.isEmpty { notice = "Could not quit every leftover process:\n" + errors.sorted().joined(separator: "\n") }
+            leftoversSampledAt = .distantPast
+            await sampleLeftovers()
+        }
     }
 
     /// Arms or disarms "Sleep When Done"; turning it off also ends a running grace period.

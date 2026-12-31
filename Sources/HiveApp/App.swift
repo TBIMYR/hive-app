@@ -329,6 +329,12 @@ struct ContentView: View {
               : "Put the Mac to sleep once no session works any more (once, with 60 s to cancel).")
     }
 
+    /// Only while processes from Hive's terminals outlived their session and hold a lot of memory.
+    @ViewBuilder
+    private var leftoversButton: some View {
+        if !store.leftovers.isEmpty { LeftoversButton() }
+    }
+
     /// Plan usage, then Keep Awake, Sleep When Done and New Session at the right edge of the title bar; from macOS 26 a
     /// flexible spacer pushes them there. Without usage data the usage item is left out.
     @ToolbarContentBuilder
@@ -336,6 +342,10 @@ struct ContentView: View {
         let hasUsage = usage.current(now: store.now) != nil
         if #available(macOS 26, *) {
             ToolbarSpacer(.flexible)
+            if !store.leftovers.isEmpty {
+                ToolbarItem(placement: .automatic) { leftoversButton }
+                ToolbarSpacer(.fixed)
+            }
             // usage forms its own section, apart from the session buttons
             if hasUsage {
                 ToolbarItem(placement: .automatic) { UsageButton() }
@@ -347,6 +357,7 @@ struct ContentView: View {
             ToolbarItem(placement: .automatic) { sleepButton }
             ToolbarItem(placement: .automatic) { newSessionButton }
         } else {
+            if !store.leftovers.isEmpty { ToolbarItem(placement: .primaryAction) { leftoversButton } }
             if hasUsage { ToolbarItem(placement: .primaryAction) { UsageButton() } }
             ToolbarItem(placement: .primaryAction) { broadcastButton }
             ToolbarItem(placement: .primaryAction) { awakeButton }

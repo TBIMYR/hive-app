@@ -54,6 +54,28 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
+    /// Sessions whose leftovers were already reported; a session is reported again once its leftovers were gone.
+    private var reportedLeftovers: Set<String> = []
+    static let leftoversPrefix = "leftovers:"
+
+    /// One notification per session as soon as its leftovers pass `Leftovers.warnFrom`.
+    func leftovers(_ groups: [Leftovers.Group]) {
+        let ids = Set(groups.map(\.id))
+        let added = groups.filter { !reportedLeftovers.contains($0.id) }
+        let gone = reportedLeftovers.subtracting(ids)
+        reportedLeftovers = ids
+        guard let center else { return }
+        if !gone.isEmpty { center.removeDeliveredNotifications(withIdentifiers: gone.map { Self.leftoversPrefix + $0 }) }
+        for g in added {
+            let content = UNMutableNotificationContent()
+            content.title = "Leftover processes use \(Leftovers.sizeText(g.bytes))"
+            let who = g.session.map { "\($0) left" } ?? "A closed session left"
+            content.body = "\(who) \(g.processes.count) process\(g.processes.count == 1 ? "" : "es") running (\(g.commands.first ?? "?")). Quit them from Hive's title bar."
+            content.sound = Self.soundOn ? .default : nil
+            center.add(UNNotificationRequest(identifier: Self.leftoversPrefix + g.id, content: content, trigger: nil))
+        }
+    }
+
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler(Self.soundOn ? [.banner, .sound] : [.banner])
@@ -101,10 +123,11 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
-        let name = response.notification.request.identifier
+        let id = response.notification.request.identifier
         Task { @MainActor in
             NSApp.activate(ignoringOtherApps: true)
-            self.onSelect?(name)
+            // a leftovers notification only brings Hive to the front: the warning sits in the title bar
+            if !id.hasPrefix(Notifier.leftoversPrefix) { self.onSelect?(id) }
             completionHandler()
         }
     }
